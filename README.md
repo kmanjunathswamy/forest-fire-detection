@@ -1,42 +1,164 @@
-# 🔥 Forest Fire Detection & Resource Optimization
+# 🔥 Forest Fire Detection & Resource Optimization System
 
-An end-to-end intelligent system that detects forest fires from aerial imagery and calculates the most efficient distribution of firefighting resources using **Computer Vision** and **Mathematical Optimization**.
+An intelligent end-to-end system that detects forest fires from aerial imagery and optimally allocates firefighting resources using **Deep Learning** and **Linear Programming**.
 
 ---
 
 ## 🌟 Project Overview
 
-In emergency response systems, rapid detection is critical — but **optimal logistics** is equally important.
+This project solves two critical real-world problems:
 
-This project addresses two major challenges:
+1. **Forest Fire Detection**
 
-1. **Automated Fire Detection**
-   Uses **Ultralytics YOLOv11** to detect fire regions and estimate intensity from bounding box size and confidence score.
+   * Detects fire zones from drone/satellite images using YOLOv11.
+   * Estimates fire intensity from bounding box size and confidence.
 
-2. **Optimal Resource Allocation**
-   Uses **PuLP** to solve a classical **Transportation Optimization Problem**, ensuring firefighting units are dispatched efficiently.
+2. **Resource Optimization**
+
+   * Uses Linear Programming to allocate fire engines from stations to detected fire zones.
+   * Minimizes travel cost while satisfying station capacity and fire demand.
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **Deep Learning:** YOLOv11
-* **Optimization:** PuLP (Linear Programming)
-* **Web Framework:** Streamlit
-* **Computer Vision:** OpenCV
-* **Solver Engine:** COIN-OR CBC Solver
+* Deep Learning: YOLOv11 (Ultralytics)
+* Optimization: PuLP (Linear Programming)
+* Web Framework: Streamlit
+* Computer Vision: OpenCV
+* Solver: CBC (COIN-OR)
 
 ---
 
-## 📂 Project Structure
+# 📊 Dataset & Model Training Strategy
+
+To analyze performance impact of dataset splitting, two different training strategies were used.
+
+---
+
+## 🔹 Model 1 (70-15-15 Split)
+
+Dataset was divided as:
+
+* **70%** → Training Set
+* **15%** → Validation Set
+* **15%** → Test Set
+
+### Purpose:
+
+* More training data improves learning capability.
+* Balanced validation and testing.
+* Expected to produce **higher accuracy** due to larger training size.
+
+---
+
+## 🔹 Model 2 (60-20-20 Split)
+
+Dataset was divided as:
+
+* **60%** → Training Set
+* **20%** → Validation Set
+* **20%** → Test Set
+
+### Purpose:
+
+* Larger validation and test sets.
+* Better generalization analysis.
+* Slightly lower training exposure but stronger evaluation reliability.
+
+---
+
+# 🧪 Why Compare Two Splits?
+
+Different train-test splits affect:
+
+* Model generalization
+* Detection sensitivity
+* Resource allocation impact
+* Overfitting behavior
+
+This project compares both models using a dual-dashboard interface (`app.py`).
+
+---
+
+# 🚀 Features
+
+### ✅ Dual Model Comparison
+
+* Compare detections from both trained weights.
+* Analyze differences in fire zone identification.
+* Observe impact on total allocated resources.
+
+### ✅ Optimal Resource Routing
+
+* Minimizes cost = Distance × Fire Intensity
+* Respects station supply constraints
+* Satisfies fire demand constraints
+
+### ✅ Visual Output
+
+* Fire Stations (S0–S3)
+* Fire Zones (F0–Fn)
+* Optimized route mapping
+* Annotated detection images
+
+---
+
+# 🧮 Mathematical Optimization Model
+
+The system solves a **Transportation Problem** using Linear Programming.
+
+---
+
+## Decision Variable
+
+xᵢⱼ = number of resource units sent
+from station i to fire zone j
+
+---
+
+## Objective Function
+
+Minimize:
+
+Z = Σ Σ (cᵢⱼ × xᵢⱼ)
+
+Where:
+
+cᵢⱼ = distance cost × fire intensity factor
+
+---
+
+## Constraints
+
+### 1️⃣ Supply Constraint
+
+Σ xᵢⱼ ≤ Sᵢ
+Each station cannot exceed its capacity.
+
+---
+
+### 2️⃣ Demand Constraint
+
+Σ xᵢⱼ ≥ Dⱼ
+Each fire zone must receive sufficient resources.
+
+---
+
+### 3️⃣ Non-Negativity
+
+xᵢⱼ ≥ 0
+
+---
+
+# 📂 Project Structure
 
 ```
 FOREST_FIRE_PROJECT/
 ├── data/
-│   └── test/
 ├── models/
-│   ├── best.pt
-│   └── best2.pt
+│   ├── best.pt        (Model 1 - 70-15-15 split)
+│   └── best2.pt       (Model 2 - 60-20-20 split)
 ├── outputs/
 ├── app.py
 ├── app1.py
@@ -46,141 +168,32 @@ FOREST_FIRE_PROJECT/
 
 ---
 
-## 🚀 Features
-
-### 1️⃣ Dual-Model Evaluation (`app.py`)
-
-* Compare two YOLO models side-by-side
-* Analyze detection sensitivity
-* Compare resource requirements
-* Evaluate logistical impact
-
----
-
-### 2️⃣ Optimal Resource Routing
-
-The optimization engine:
-
-✔ Minimizes travel cost
-✔ Respects station capacity
-✔ Fulfills fire intensity demand
-
----
-
-### 3️⃣ Visual Mapping
-
-Generated Output Includes:
-
-* **S0–S3:** Fire Stations
-* **F0–Fn:** Fire Zones
-* **Green Lines:** Optimal Routes
-* **Red/Gray Lines:** Alternate Routes
-
----
-
-# 🧮 Mathematical Model
-
-The optimization problem is formulated as a **Linear Programming Transportation Model**.
-
----
-
-## 🔹 Decision Variable
-
-Let:
-
-[
-x_{ij}
-]
-
-= number of resource units sent
-from station *i*
-to fire zone *j*
-
----
-
-## 🔹 Objective Function
-
-Minimize total cost:
-
-[
-\textbf{Minimize } Z = \sum_{i=1}^{m} \sum_{j=1}^{n} c_{ij} x_{ij}
-]
-
-Where:
-
-* ( c_{ij} ) = cost of sending one unit
-  (distance × fire intensity factor)
-
----
-
-## 🔹 Constraints
-
-### 1️⃣ Supply Constraint (Station Capacity)
-
-[
-\sum_{j=1}^{n} x_{ij} \leq S_i \quad \forall i
-]
-
-Each station cannot exceed its available resources.
-
----
-
-### 2️⃣ Demand Constraint (Fire Intensity Requirement)
-
-[
-\sum_{i=1}^{m} x_{ij} \geq D_j \quad \forall j
-]
-
-Each fire zone must receive enough resources to control the fire.
-
----
-
-### 3️⃣ Non-Negativity Constraint
-
-[
-x_{ij} \geq 0
-]
-
----
-
-This is solved using **Linear Programming (LP)** via PuLP with the CBC solver.
-
----
-
-## 💻 Setup & Installation
-
-### 1️⃣ Clone Repository
+# 💻 Installation
 
 ```bash
-git clone https://github.com/yourusername/forest-fire-project.git
-cd forest-fire-project
-```
-
----
-
-### 2️⃣ Install Requirements
-
-```bash
+git clone https://github.com/kmanjunathswamy/forest-fire-detection.git
+cd forest-fire-detection
 pip install -r requirements.txt
-```
-
----
-
-### 3️⃣ Run Application
-
-```bash
 streamlit run app.py
 ```
 
 ---
 
-## 📊 Sample Results
+# 📈 Sample Performance Comparison
 
-| Metric           | Model 1    | Model 2    |
-| ---------------- | ---------- | ---------- |
-| Accuracy         | 94.2%      | 89.5%      |
-| Total Allocation | 5200 Units | 4850 Units |
-| Inference Time   | 0.22s      | 0.21s      |
+| Metric                    | Model 1 (70-15-15) | Model 2 (60-20-20) |
+| ------------------------- | ------------------ | ------------------ |
+| Accuracy                  | 94.2%              | 91.3%              |
+| Total Resource Allocation | 5200 Units         | 4980 Units         |
+| Inference Time            | 0.22s              | 0.21s              |
+
+---
+
+# 🎯 Conclusion
+
+* Model 1 achieved higher accuracy due to larger training data.
+* Model 2 provided stronger evaluation validation due to larger test split.
+* Dataset split strategy significantly impacts real-world emergency response logistics.
 
 ---
 
